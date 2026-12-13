@@ -476,3 +476,165 @@ The proposed framework follows six design principles:
 The framework remains under active development.
 Individual modules, selection criteria, and evaluation
 protocols will be refined through subsequent experiments.
+
+
+## 5. Dataset & Experimental Setup
+
+### 5.1 Dataset
+
+This research uses KITScenes as the underlying data source
+for developing and validating the proposed semantic
+counterfactual evaluation framework.
+
+The dataset provides real-world driving observations and
+associated contextual information, supporting the
+investigation of scene semantics and driving behaviour.
+
+The current development focuses on:
+
+- Visual driving observations
+- Temporal relationships between consecutive frames
+- Individual scene objects and traffic participants
+- Available driving trajectory information
+- Available natural-language reasoning annotations
+
+Existing reasoning annotations are treated as references
+associated with the original driving observations, rather
+than ground-truth reasoning for counterfactual scenes.
+
+Counterfactual response expectations will require separate
+assessment based on the modified scene context.
+
+### 5.2 Experimental Units
+
+The framework adopts a hierarchical representation of
+driving observations.
+
+| Level | Description |
+|---|---|
+| Scene | Original driving context |
+| Frame | Individual visual observation |
+| Detection | Object-level detection within a frame |
+| Proto-track | Preliminary cross-frame object association |
+| Segmented track | Temporally associated object masks |
+| Intervention candidate | Object assessed for semantic relevance and intervention feasibility |
+| Evaluation unit | Validated original and counterfactual scene conditions |
+
+This hierarchical representation enables the research
+pipeline to progressively transform raw observations
+into structured experimental samples.
+
+Importantly, detected objects and candidate proto-tracks
+are not automatically considered valid counterfactual
+evaluation units.
+
+### 5.3 Preliminary Development Batch
+
+The current development stage uses a preliminary batch
+for pipeline implementation, debugging, and technical
+validation.
+
+| Processing item | Current status |
+|---|---|
+| Scene processing groups | 55 |
+| Pruned candidate proto-tracks | 1,049 |
+| Object detection | Implemented |
+| Detection deduplication | Implemented |
+| Temporal association | Implemented |
+| Candidate pruning | Implemented |
+| SAM2 processing pipeline | Implemented |
+| Batch video object segmentation | In progress |
+| Final intervention candidates | Pending validation |
+| Counterfactual evaluation units | Not yet established |
+
+The preliminary batch is intended for pipeline development
+rather than final benchmark evaluation.
+
+The 1,049 candidate proto-tracks represent intermediate
+processing units. They should not be interpreted as
+1,049 unique long-tail scenarios, validated objects,
+or completed counterfactual samples.
+
+### 5.4 Model and Tool Selection
+
+The current implementation integrates existing computer
+vision and vision-language tools for scene understanding
+and structured evidence construction.
+
+| Component | Model / Tool | Purpose |
+|---|---|---|
+| Object detection | Grounding DINO | Open-vocabulary object localisation |
+| Video object segmentation | SAM 2.1 Hiera Small | Pixel-level object segmentation and temporal mask propagation |
+| Temporal association | Custom Python pipeline | Cross-frame object association and proto-track construction |
+| Candidate filtering | Custom Python pipeline | Deduplication and preliminary candidate pruning |
+| Semantic assessment | Vision-language models | Evidence-based object interpretation and semantic assessment |
+| Data processing | Python | Structured data processing and intermediate result management |
+
+The above components serve as research infrastructure
+for preparing counterfactual evaluation samples.
+
+The autonomous driving models to be evaluated in the
+final experimental stage will be selected separately,
+considering input compatibility, reasoning capabilities,
+action representations, and computational feasibility.
+
+### 5.5 Computational Environment
+
+The current pipeline is being developed and tested
+primarily in Google Colab using GPU-accelerated
+Python environments.
+
+The implementation is designed to accommodate limited
+computational resources through:
+
+- Reduced-precision model inference
+- Sequential candidate processing
+- Independent segmentation sessions
+- Persistent intermediate results
+- Candidate-level checkpointing
+- Resume-compatible batch execution
+
+The current SAM2 configuration includes:
+
+| Parameter | Configuration |
+|---|---|
+| Model checkpoint | facebook/sam2.1-hiera-small |
+| Inference precision | FP16 |
+| Initialisation | Bounding box seed |
+| Temporal propagation | Forward and backward |
+| Session strategy | Independent candidate sessions |
+| Current GPU | NVIDIA Tesla T4 |
+| Checkpoint granularity | Candidate level |
+
+This configuration represents the current development
+setup rather than a final optimised inference strategy.
+
+### 5.6 Reproducibility and Data Management
+
+To support reproducible research, the pipeline is being
+developed with an emphasis on persistent intermediate
+outputs, traceable processing stages, and recoverable
+execution.
+
+The reproducibility strategy includes:
+
+- Structured intermediate data representations
+- Consistent scene and candidate identifiers
+- Documented model configurations
+- Modular and reusable processing functions
+- Persistent checkpoint files
+- Resume-compatible batch processing
+- Stage-specific validation and sanity checks
+- Version-controlled research documentation
+
+Raw dataset files, model weights, large segmentation
+outputs, and temporary runtime files are not intended
+to be distributed directly through this repository.
+
+The release of dataset-derived materials will be subject
+to the applicable dataset licence and usage conditions.
+
+Detailed environment specifications, processing scripts,
+and reproduction instructions will be added as the
+implementation becomes stable.
+
